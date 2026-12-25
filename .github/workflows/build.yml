@@ -1,0 +1,51 @@
+name: Build Blood mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Fabric Loom 1.19.x itself needs a JDK 25 runtime to execute, even
+      # though the mod's own compiled bytecode still targets Java 21
+      # (see build.gradle: JavaCompile release = 21), which is what
+      # Minecraft 1.21.11 / fabric.mod.json actually require at runtime.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: Upload built jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-mod
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      # Actions artifacts (above) are only downloadable via a signed Azure Blob
+      # Storage redirect, which is unreachable from some sandboxed/offline
+      # environments. A GitHub Release asset is instead served directly from
+      # GitHub's own infrastructure, so it stays downloadable everywhere. Keep
+      # one rolling "latest-build" release updated on every push.
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest-build --repo "${{ github.repository }}" >/dev/null 2>&1 \
+            && gh release upload latest-build build/libs/*.jar --repo "${{ github.repository }}" --clobber \
+            || gh release create latest-build build/libs/*.jar --repo "${{ github.repository }}" \
+                 --title "Latest build" --notes "Automated build from commit ${{ github.sha }}"

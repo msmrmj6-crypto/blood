@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"B",
+		"B",
+		"S"
+	],
+	"key": {
+		"B": "blood:blood",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "blood:blood_blade",
+		"count": 1
+	}
+}

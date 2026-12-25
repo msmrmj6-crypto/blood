@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "blood",
+	"version": "${version}",
+	"name": "Blood Mod",
+	"description": "Craft Blood from iron, forge the Blood Blade, and unleash a Warden-style Sonic Boom by sneaking while holding it.",
+	"authors": [
+		"mrmjiq"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"icon": "assets/blood/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.mrmjiq.blood.BloodMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
